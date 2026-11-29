@@ -51,6 +51,17 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Validate SQL files
+        run: |
+          empty_files=$(find 01_database 02_tables 03_seed_data 04_sql_queries 08_testing -type f -name "*.sql" -empty)
+
+          if [ -n "$empty_files" ]; then
+            echo "ERROR: Empty SQL files detected"
+            echo "$empty_files"
+            exit 1
+          fi
+
+          echo "SQL file validation passed"
 
       - name: Install PostgreSQL client
         run: |
