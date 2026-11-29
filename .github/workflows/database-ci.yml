@@ -57,7 +57,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
-      - name: Verify database connection
+      - name: Verify PostgreSQL connection
         run: |
           psql -d postgres -c "SELECT version();"
 
@@ -71,26 +71,51 @@ jobs:
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 01_database/create_schemas.sql
 
-      - name: Create departments table
+      - name: Create department table
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 02_tables/departments.sql
 
-      - name: Insert seed data
+      - name: Create employee table
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 02_tables/employees.sql
+
+      - name: Insert department data
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 03_seed_data/departments_data.sql
 
-      - name: Execute SQL queries
+      - name: Generate employee data
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 03_seed_data/employees_data.sql
+
+      - name: Execute basic SQL queries
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 04_sql_queries/basic_queries.sql
 
-      - name: Run automated tests
+      - name: Execute aggregation queries
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/aggregations.sql
+
+      - name: Execute JOIN queries
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/joins.sql
+
+      - name: Run department tests
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 08_testing/department_tests.sql
 
-      - name: Database validation completed
-        run: echo "All database tests passed successfully"
+      - name: Run employee tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 08_testing/employee_tests.sql
 
+      - name: Database validation completed
+        run: |
+          echo "All database tests passed successfully"
