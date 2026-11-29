@@ -103,11 +103,13 @@ BEGIN
         DELETE FROM hr.departments
         WHERE department_id = 1;
 
-        RAISE EXCEPTION 'Test 8 failed: Department deletion allowed';
+        RAISE EXCEPTION
+            'Test 8 failed: Department deletion allowed';
 
     EXCEPTION
-        WHEN foreign_key_violation THEN
-            RAISE NOTICE 'Test 8 passed: ON DELETE RESTRICT';
+        WHEN restrict_violation OR foreign_key_violation THEN
+            RAISE NOTICE
+                'Test 8 passed: ON DELETE RESTRICT';
     END;
 
 
