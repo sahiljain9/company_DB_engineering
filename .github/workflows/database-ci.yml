@@ -116,6 +116,25 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 04_sql_queries/joins.sql
+      - name: Execute subqueries
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/subqueries.sql > /dev/null
+
+      - name: Execute CTE queries
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/ctes.sql > /dev/null
+
+      - name: Execute window functions
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/window_functions.sql
+
+      - name: Execute advanced window functions
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/advanced_window_functions.sql
 
       - name: Run department tests
         run: |
