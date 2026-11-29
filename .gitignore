@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Frontend
+node_modules/
+dist/
+coverage/
+
+# Database backups
+*.dump
+*.backup
+
+# Logs
+*.log
+
+# Editor
+.vscode/
+.idea/
