@@ -135,7 +135,75 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
             -f 04_sql_queries/advanced_window_functions.sql
+      - name: Create salary history table
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 02_tables/salary_history.sql
 
+      - name: Create audit logs table
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 02_tables/audit_logs.sql
+
+      - name: Create database views
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/views.sql
+
+      - name: Create materialized views
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/materialized_views.sql
+
+      - name: Run baseline performance benchmarks
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 06_performance/01_baseline.sql
+
+      - name: Create performance indexes
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 06_performance/02_indexes.sql
+
+      - name: Run optimized performance benchmarks
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 06_performance/03_optimized.sql
+
+      - name: Test database transactions
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/transactions.sql
+
+      - name: Test transaction isolation levels
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/isolation_levels.sql
+
+      - name: Test financial transactions
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/financial_transactions.sql
+
+      - name: Create database functions
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/functions.sql
+
+      - name: Create stored procedures
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/procedures.sql
+
+      - name: Create database triggers
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 05_advanced_sql/triggers.sql
+
+      - name: Run automation tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 08_testing/automation_tests.sql
       - name: Run department tests
         run: |
           psql -v ON_ERROR_STOP=1 -d company_db \
