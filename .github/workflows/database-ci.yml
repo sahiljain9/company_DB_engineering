@@ -1,0 +1,96 @@
+
+name: PostgreSQL Database CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  database-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    services:
+
+      postgres:
+
+        image: postgres:18
+
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: postgres
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci_test_password
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Verify database connection
+        run: |
+          psql -d postgres -c "SELECT version();"
+
+      - name: Create company database
+        run: |
+          psql -v ON_ERROR_STOP=1 -d postgres \
+            -f 01_database/create_database.sql
+
+      - name: Create schemas
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 01_database/create_schemas.sql
+
+      - name: Create departments table
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 02_tables/departments.sql
+
+      - name: Insert seed data
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 03_seed_data/departments_data.sql
+
+      - name: Execute SQL queries
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 04_sql_queries/basic_queries.sql
+
+      - name: Run automated tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -d company_db \
+            -f 08_testing/department_tests.sql
+
+      - name: Database validation completed
+        run: echo "All database tests passed successfully"
+
